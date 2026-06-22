@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CM Grievance Dashboard | Government of NCT of Delhi</title>
+  <meta name="description" content="Chief Minister's Grievance & Complaint Management Dashboard – Government of National Capital Territory of Delhi. Real-time intake, routing, tracking, and analytics."/>
+  <meta name="keywords" content="Delhi Government, CM Dashboard, Grievance Management, Complaint Portal, NCT Delhi"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+  <!-- ─── SIDEBAR ─────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-emblem">
+        <svg viewBox="0 0 56 56" width="42" height="42">
+          <circle cx="28" cy="28" r="26" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+          <circle cx="28" cy="28" r="5" fill="var(--accent)"/>
+          <g stroke="var(--accent)" stroke-width="1.2" opacity=".8">
+            <line x1="28" y1="28" x2="28" y2="4"/><line x1="28" y1="28" x2="40" y2="11"/>
+            <line x1="28" y1="28" x2="50" y2="20"/><line x1="28" y1="28" x2="52" y2="28"/>
+            <line x1="28" y1="28" x2="50" y2="36"/><line x1="28" y1="28" x2="40" y2="45"/>
+            <line x1="28" y1="28" x2="28" y2="52"/><line x1="28" y1="28" x2="16" y2="45"/>
+            <line x1="28" y1="28" x2="6"  y2="36"/><line x1="28" y1="28" x2="4"  y2="28"/>
+            <line x1="28" y1="28" x2="6"  y2="20"/><line x1="28" y1="28" x2="16" y2="11"/>
+          </g>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <span class="logo-main">CM Dashboard</span>
+        <span class="logo-sub">NCT of Delhi</span>
+      </div>
+      <button class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Collapse sidebar">&#8249;</button>
+    </div>
+
+    <nav class="sidebar-nav" role="navigation" aria-label="Main navigation">
+      <div class="nav-group-label">COMMAND CENTER</div>
+      <a class="nav-item active" data-section="overview" id="nav-overview" href="#overview" role="button">
+        <span class="nav-icon">&#9636;</span><span class="nav-label">Overview</span>
+        <span class="nav-badge live-badge">LIVE</span>
+      </a>
+      <a class="nav-item" data-section="analytics" id="nav-analytics" href="#analytics" role="button">
+        <span class="nav-icon">&#128202;</span><span class="nav-label">Analytics</span>
+      </a>
+      <a class="nav-item" data-section="map" id="nav-map" href="#map" role="button">
+        <span class="nav-icon">&#128205;</span><span class="nav-label">District Map</span>
+      </a>
+
+      <div class="nav-group-label">GRIEVANCES</div>
+      <a class="nav-item" data-section="registry" id="nav-registry" href="#registry" role="button">
+        <span class="nav-icon">&#128203;</span><span class="nav-label">Registry</span>
+        <span class="nav-badge alert-badge" id="openCountBadge">0</span>
+      </a>
+      <a class="nav-item" data-section="submit" id="nav-submit" href="#submit" role="button">
+        <span class="nav-icon">&#10010;</span><span class="nav-label">New Grievance</span>
+      </a>
+      <a class="nav-item" data-section="track" id="nav-track" href="#track" role="button">
+        <span class="nav-icon">&#128270;</span><span class="nav-label">Track Status</span>
+      </a>
+      <a class="nav-item" data-section="escalations" id="nav-escalations" href="#escalations" role="button">
+        <span class="nav-icon">&#9889;</span><span class="nav-label">Escalations</span>
+        <span class="nav-badge critical-badge" id="escalationBadge">0</span>
+      </a>
+
+      <div class="nav-group-label">PERFORMANCE</div>
+      <a class="nav-item" data-section="departments" id="nav-departments" href="#departments" role="button">
+        <span class="nav-icon">&#127963;</span><span class="nav-label">Departments</span>
+      </a>
+      <a class="nav-item" data-section="reports" id="nav-reports" href="#reports" role="button">
+        <span class="nav-icon">&#128196;</span><span class="nav-label">Reports</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar-icon">CMO</div>
+        <div class="user-details">
+          <span class="user-name">Chief Minister's Office</span>
+          <span class="user-role">Super Administrator</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN CONTENT ─────────────────────────────── -->
+  <main class="main" id="main">
+
+    <!-- Topbar -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">&#9776;</button>
+        <div class="page-info">
+          <h1 class="page-title" id="pageTitle">Command Center</h1>
+          <span class="page-sub" id="pageSub">Live Grievance Overview — NCT of Delhi</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="clock-widget" id="clockWidget" aria-live="polite"></div>
+        <button class="notif-btn" id="notifBtn" aria-label="Notifications" aria-haspopup="true">
+          &#128276;
+          <span class="notif-dot" id="notifDot"></span>
+        </button>
+        <div class="search-wrap">
+          <input type="search" class="topbar-search" id="topbarSearch" placeholder="Search GRV-ID, citizen, district…" aria-label="Global search"/>
+          <span class="search-ico">&#128269;</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- SLA Alert Banner -->
+    <div class="sla-alert" id="slaAlert" role="alert" aria-live="assertive" hidden>
+      <span class="sla-alert-icon">&#9888;&#65039;</span>
+      <span class="sla-alert-text" id="slaAlertText"></span>
+      <button class="sla-alert-close" id="slaAlertClose" aria-label="Dismiss alert">&#215;</button>
+    </div>
+
+    <!-- ══ SECTION: OVERVIEW ══════════════════════════════ -->
+    <section class="page-section active" id="section-overview">
+      <div class="kpi-row" id="kpiRow"></div>
+
+      <div class="grid-2col">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Grievance Trend — Last 30 Days</h2>
+            <div class="tab-group" role="tablist">
+              <button class="tab-btn active" role="tab" aria-selected="true" onclick="switchTrendTab('all',this)">All</button>
+              <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTrendTab('resolved',this)">Resolved</button>
+              <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTrendTab('pending',this)">Pending</button>
+            </div>
+          </div>
+          <canvas id="trendChart"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Live Activity Feed</h2>
+            <span class="live-indicator"><span class="live-dot"></span>Live</span>
+          </div>
+          <div class="activity-feed" id="activityFeed" aria-live="polite" aria-atomic="false"></div>
+        </div>
+      </div>
+
+      <div class="grid-2col">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Complaints by Category</h2></div>
+          <div class="donut-container">
+            <canvas id="categoryChart"></canvas>
+            <div class="donut-legend" id="donutLegend"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Top Departments by Volume</h2></div>
+          <canvas id="deptBarChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ SECTION: ANALYTICS ════════════════════════════ -->
+    <section class="page-section" id="section-analytics">
+      <div class="grid-2col">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Monthly Resolution Rate (%)</h2></div>
+          <canvas id="resolutionChart"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Priority Distribution</h2></div>
+          <canvas id="priorityChart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Hourly Complaint Volume — Today</h2></div>
+        <canvas id="hourlyChart"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">SLA Compliance by Department</h2>
+          <span class="card-subtitle">% resolved within SLA</span>
+        </div>
+        <div id="slaComplianceGrid" class="sla-compliance-grid"></div>
+      </div>
+    </section>
+
+    <!-- ══ SECTION: DISTRICT MAP ═════════════════════════ -->
+    <section class="page-section" id="section-map">
+      <div class="map-layout">
+        <div class="card map-card">
+          <div class="card-header">
+            <h2 class="card-title">Delhi District Grievance Heatmap</h2>
+            <div class="map-legend">
+              <span class="ml"><span class="ml-dot" style="background:#E74C3C"></span>&gt;400 Critical</span>
+              <span class="ml"><span class="ml-dot" style="background:#F5A623"></span>200–400 High</span>
+              <span class="ml"><span class="ml-dot" style="background:#F0CB35"></span>100–200 Med</span>
+              <span class="ml"><span class="ml-dot" style="background:#00C896"></span>&lt;100 Low</span>
+            </div>
+          </div>
+          <div class="delhi-map-wrap" id="delhiMapWrap">
+            <svg id="delhiMap" viewBox="0 0 700 600" role="img" aria-label="Delhi district map"></svg>
+          </div>
+        </div>
+        <div class="card map-sidebar">
+          <div class="card-header"><h2 class="card-title">District Rankings</h2></div>
+          <div class="district-rank" id="districtRank"></div>
+          <div class="card-header" style="margin-top:1.5rem"><h2 class="card-title">Selected District</h2></div>
+          <div class="district-detail" id="districtDetail">
+            <p class="muted-text">Click a district on the map to view details.</p>
+          </div>
+        </div>
+      </div>
+      <!-- Map tooltip (floats over SVG) -->
+      <div class="map-tooltip" id="mapTooltip"></div>
+    </section>
+
+    <!-- ══ SECTION: REGISTRY ══════════════════════════════ -->
+    <section class="page-section" id="section-registry">
+      <div class="card">
+        <div class="card-header registry-hdr">
+          <h2 class="card-title">Grievance Registry</h2>
+          <div class="registry-controls">
+            <select id="fStatus" class="ctrl-select" aria-label="Filter by status">
+              <option value="">All Status</option>
+              <option>Open</option><option>In Progress</option>
+              <option>Resolved</option><option>Escalated</option><option>Closed</option>
+            </select>
+            <select id="fPriority" class="ctrl-select" aria-label="Filter by priority">
+              <option value="">All Priority</option>
+              <option>Critical</option><option>High</option>
+              <option>Medium</option><option>Low</option>
+            </select>
+            <select id="fDistrict" class="ctrl-select" aria-label="Filter by district">
+              <option value="">All Districts</option>
+            </select>
+            <select id="fCategory" class="ctrl-select" aria-label="Filter by category">
+              <option value="">All Categories</option>
+            </select>
+            <input type="search" id="fSearch" class="ctrl-search" placeholder="Search ID, name, title…" aria-label="Search registry"/>
+            <button class="btn btn-outline" id="exportCsvBtn" onclick="exportCSV()">&#8659; Export CSV</button>
+            <button class="btn btn-accent" onclick="printReport()">&#128438; Report</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="reg-table" id="regTable" role="grid">
+            <thead>
+              <tr>
+                <th class="sortable" data-col="id" tabindex="0">GRV-ID</th>
+                <th class="sortable" data-col="citizen" tabindex="0">Citizen</th>
+                <th class="sortable" data-col="category" tabindex="0">Category</th>
+                <th class="sortable" data-col="district" tabindex="0">District</th>
+                <th class="sortable" data-col="priority" tabindex="0">Priority</th>
+                <th class="sortable" data-col="status" tabindex="0">Status</th>
+                <th class="sortable" data-col="submittedAt" tabindex="0">Submitted</th>
+                <th>SLA</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="regBody"></tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <span id="tableCount" class="table-count"></span>
+          <div class="pagination" id="pagination"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ SECTION: SUBMIT GRIEVANCE ══════════════════════ -->
+    <section class="page-section" id="section-submit">
+      <div class="submit-layout">
+        <div class="card submit-main">
+          <div class="card-header">
+            <h2 class="card-title">Submit New Grievance</h2>
+            <span class="step-label" id="stepLabel">Step 1 of 3</span>
+          </div>
+          <div class="form-progress-bar">
+            <div class="form-progress-fill" id="formProgressFill" style="width:33.3%"></div>
+          </div>
+
+          <!-- Step 1: Citizen -->
+          <div class="form-step active" id="formStep1">
+            <h3 class="step-heading">&#128100; Citizen Information</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="f_name">Full Name <span class="req">*</span></label>
+                <input type="text" id="f_name" placeholder="e.g. Rajesh Kumar Sharma" autocomplete="name"/>
+                <span class="field-err" id="e_name"></span>
+              </div>
+              <div class="form-field">
+                <label for="f_phone">Mobile Number <span class="req">*</span></label>
+                <input type="tel" id="f_phone" placeholder="+91 98765 43210" autocomplete="tel"/>
+                <span class="field-err" id="e_phone"></span>
+              </div>
+              <div class="form-field">
+                <label for="f_email">Email Address</label>
+                <input type="email" id="f_email" placeholder="name@example.com" autocomplete="email"/>
+                <span class="field-err" id="e_email"></span>
+              </div>
+              <div class="form-field">
+                <label for="f_aadhaar">Aadhaar (last 4 digits)</label>
+                <input type="text" id="f_aadhaar" placeholder="XXXX" maxlength="4" pattern="\d{4}"/>
+              </div>
+              <div class="form-field full">
+                <label for="f_address">Residential Address <span class="req">*</span></label>
+                <textarea id="f_address" rows="3" placeholder="House No., Street, Colony, Delhi – PIN" autocomplete="street-address"></textarea>
+                <span class="field-err" id="e_address"></span>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-accent" onclick="submitFormStep(2)">Next: Grievance Details &#8250;</button>
+            </div>
+          </div>
+
+          <!-- Step 2: Grievance Details -->
+          <div class="form-step" id="formStep2">
+            <h3 class="step-heading">&#128203; Grievance Details</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="f_category">Category <span class="req">*</span></label>
+                <select id="f_category"><option value="">Select Category</option></select>
+                <span class="field-err" id="e_category"></span>
+              </div>
+              <div class="form-field">
+                <label for="f_district">District <span class="req">*</span></label>
+                <select id="f_district"><option value="">Select District</option></select>
+                <span class="field-err" id="e_district"></span>
+              </div>
+              <div class="form-field">
+                <label for="f_priority">Priority Level <span class="req">*</span></label>
+                <select id="f_priority">
+                  <option value="Low">Low – Non-urgent</option>
+                  <option value="Medium" selected>Medium – Affects daily life</option>
+                  <option value="High">High – Serious issue</option>
+                  <option value="Critical">Critical – Life threatening / Emergency</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="f_dept">Department (optional)</label>
+                <select id="f_dept"><option value="">Auto-assign</option></select>
+              </div>
+              <div class="form-field full">
+                <label for="f_title">Grievance Title <span class="req">*</span></label>
+                <input type="text" id="f_title" placeholder="Brief, descriptive title of your complaint"/>
+                <span class="field-err" id="e_title"></span>
+              </div>
+              <div class="form-field full">
+                <label for="f_desc">Detailed Description <span class="req">*</span></label>
+                <textarea id="f_desc" rows="5" placeholder="Describe the problem clearly. Include dates, exact location, frequency, and any prior complaints made…"></textarea>
+                <span class="field-err" id="e_desc"></span>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-outline" onclick="submitFormStep(1)">&#8249; Back</button>
+              <button class="btn btn-accent" onclick="submitFormStep(3)">Next: Review &amp; Submit &#8250;</button>
+            </div>
+          </div>
+
+          <!-- Step 3: Review -->
+          <div class="form-step" id="formStep3">
+            <h3 class="step-heading">&#128196; Review &amp; Submit</h3>
+            <div class="review-panel" id="reviewPanel"></div>
+            <div class="form-field" style="margin-top:1.5rem">
+              <label class="checkbox-label">
+                <input type="checkbox" id="f_consent"/>
+                <span>I declare that the information provided is accurate and true. I understand that filing a false grievance is a punishable offence under applicable law.</span>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-outline" onclick="submitFormStep(2)">&#8249; Back</button>
+              <button class="btn btn-submit" id="submitBtn" onclick="handleGrievanceSubmit()">&#10003; Submit Grievance</button>
+            </div>
+          </div>
+
+          <!-- Step 4: Success -->
+          <div class="form-step" id="formStepSuccess">
+            <div class="success-box">
+              <div class="success-icon-lg">&#9989;</div>
+              <h3>Grievance Submitted Successfully!</h3>
+              <div class="grv-id-badge" id="successGrvId"></div>
+              <p>Your complaint has been registered and routed to the relevant department. You will receive SMS/email notifications at each stage. Use your GRV-ID to track status.</p>
+              <div class="success-actions">
+                <button class="btn btn-outline" onclick="goToTrack()">Track This Grievance</button>
+                <button class="btn btn-accent" onclick="resetForm()">Submit Another</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit sidebar -->
+        <div class="submit-sidebar">
+          <div class="card info-card">
+            <h3 class="info-card-title">&#128204; How It Works</h3>
+            <ol class="how-list">
+              <li><strong>Submit (2 min)</strong> — Fill the form with your details and complaint</li>
+              <li><strong>Auto-Route</strong> — System assigns to nodal officer within 1 hour</li>
+              <li><strong>Action</strong> — Department resolves within SLA (24–120h by priority)</li>
+              <li><strong>Feedback</strong> — Citizen confirms resolution or escalates to CM</li>
+            </ol>
+          </div>
+          <div class="card info-card">
+            <h3 class="info-card-title">&#128222; Emergency Helplines</h3>
+            <div class="helplines">
+              <div class="helpline"><span>CM Helpline</span><strong>1076</strong></div>
+              <div class="helpline"><span>Police</span><strong>100</strong></div>
+              <div class="helpline"><span>Fire</span><strong>101</strong></div>
+              <div class="helpline"><span>Ambulance</span><strong>102</strong></div>
+              <div class="helpline"><span>Delhi Jal Board</span><strong>1916</strong></div>
+              <div class="helpline"><span>Power Fault</span><strong>19123</strong></div>
+              <div class="helpline"><span>Women Helpline</span><strong>181</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ SECTION: TRACK GRIEVANCE (Citizen Portal) ══════ -->
+    <section class="page-section" id="section-track">
+      <div class="track-layout">
+        <div class="card track-search-card">
+          <div class="card-header"><h2 class="card-title">&#128270; Track Your Grievance</h2></div>
+          <p class="track-intro">Enter your Grievance Reference ID to check real-time status and updates.</p>
+          <div class="track-input-row">
+            <input type="text" id="trackInput" class="track-input" placeholder="e.g. GRV-2026-00042" aria-label="Enter Grievance ID"/>
+            <button class="btn btn-accent" id="trackBtn" onclick="trackGrievance()">Track</button>
+          </div>
+          <div id="trackResult" class="track-result"></div>
+        </div>
+        <div class="card track-recent-card">
+          <div class="card-header"><h2 class="card-title">Recently Resolved</h2></div>
+          <div id="recentlyResolved" class="recently-resolved-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ SECTION: ESCALATIONS ══════════════════════════ -->
+    <section class="page-section" id="section-escalations">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">&#9889; SLA Breach &amp; Escalation Monitor</h2>
+          <span class="badge-pill red" id="escalationCount">Loading…</span>
+        </div>
+        <div id="escalationList" class="escalation-list"></div>
+      </div>
+      <div class="card" style="margin-top:1.5rem">
+        <div class="card-header"><h2 class="card-title">Escalation Matrix</h2></div>
+        <div class="escalation-matrix">
+          <div class="em-row em-header">
+            <span>Delay</span><span>Auto-Action</span><span>Level</span><span>Notified To</span>
+          </div>
+          <div class="em-row">
+            <span>&gt; 24h overdue</span><span>SMS reminder to officer</span>
+            <span><span class="badge-pill yellow">L1</span></span><span>Nodal Officer</span>
+          </div>
+          <div class="em-row">
+            <span>&gt; 48h overdue</span><span>Flag to Head of Department</span>
+            <span><span class="badge-pill orange">L2</span></span><span>HOD</span>
+          </div>
+          <div class="em-row">
+            <span>&gt; 72h overdue</span><span>Escalate to Secretary</span>
+            <span><span class="badge-pill red">L3</span></span><span>Department Secretary</span>
+          </div>
+          <div class="em-row em-critical">
+            <span>&gt; 96h overdue</span><span>Direct CM Office Alert</span>
+            <span><span class="badge-pill dark-red">L4 CRITICAL</span></span><span>Chief Minister's Office</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ SECTION: DEPARTMENTS ════════════════════════════ -->
+    <section class="page-section" id="section-departments">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">&#127963; Department Performance Scorecard</h2>
+          <span class="card-subtitle" id="deptReportMonth"></span>
+        </div>
+        <div class="dept-grid" id="deptGrid"></div>
+      </div>
+    </section>
+
+    <!-- ══ SECTION: REPORTS ════════════════════════════════ -->
+    <section class="page-section" id="section-reports">
+      <div class="kpi-row mini" id="reportKpiRow"></div>
+      <div class="grid-2col">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Year-on-Year Comparison</h2></div>
+          <canvas id="yoyChart"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Status Distribution</h2></div>
+          <canvas id="statusChart"></canvas>
+        </div>
+      </div>
+      <div class="card ai-card">
+        <div class="card-header">
+          <h2 class="card-title">&#129302; AI-Powered Insights &amp; Recommendations</h2>
+          <span class="badge-pill blue">Analytics Engine</span>
+        </div>
+        <div class="insights-grid" id="insightsGrid"></div>
+      </div>
+      <div class="card" style="margin-top:1.5rem">
+        <div class="card-header">
+          <h2 class="card-title">Executive Summary Report</h2>
+          <button class="btn btn-accent" onclick="printReport()">&#128438; Download / Print PDF</button>
+        </div>
+        <div id="execSummary" class="exec-summary"></div>
+      </div>
+    </section>
+
+  </main><!-- /main -->
+
+  <!-- ─── NOTIFICATIONS PANEL ─────────────────────────── -->
+  <div class="notif-panel" id="notifPanel" role="dialog" aria-modal="false" aria-label="Notifications" hidden>
+    <div class="notif-panel-header">
+      <span>Notifications</span>
+      <button onclick="clearNotifications()" class="notif-clear-btn">Clear All</button>
+    </div>
+    <div class="notif-panel-body" id="notifPanelBody"></div>
+  </div>
+  <div class="notif-backdrop" id="notifBackdrop" hidden onclick="closeNotifPanel()"></div>
+
+  <!-- ─── GRIEVANCE DETAIL MODAL ───────────────────────── -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-box" id="modalBox">
+      <button class="modal-close-btn" onclick="closeModal()" aria-label="Close">&#215;</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
